@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DealScout Admin - MongoDB Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-800);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+            color: var(--primary);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--gray-100);
+            border-radius: 12px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .button-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, var(--success), #059669);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, var(--warning), #d97706);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(45deg, var(--info), #2563eb);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .loading .fas {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .log-area {
+            background: var(--gray-900);
+            color: #00ff00;
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--success);
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid var(--info);
+            color: #1e3a8a;
+        }
+
+        .config-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 15px;
+            }
+
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-database"></i> DealScout Admin</h1>
+            <p>MongoDB Management Interface</p>
+        </div>
+
+        <!-- Alerts -->
+        <div id="alert-success" class="alert alert-success">
+            <span id="success-message"></span>
+        </div>
+        <div id="alert-error" class="alert alert-error">
+            <span id="error-message"></span>
+        </div>
+        <div id="alert-info" class="alert alert-info">
+            <span id="info-message"></span>
+        </div>
+
+        <!-- Admin Grid -->
+        <div class="admin-grid">
+            <!-- Database Statistics -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar card-icon"></i>
+                    <h2 class="card-title">Database Statistics</h2>
+                </div>
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="total-deals">-</div>
+                        <div class="stat-label">Total Deals</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="amazon-deals">-</div>
+                        <div class="stat-label">Amazon</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="flipkart-deals">-</div>
+                        <div class="stat-label">Flipkart</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="recent-deals">-</div>
+                        <div class="stat-label">Recent (24h)</div>
+                    </div>
+                </div>
+                <button class="btn btn-info" onclick="loadStats()">
+                    <i class="fas fa-sync-alt"></i> Refresh Stats
+                </button>
+            </div>
+
+            <!-- Scraper Control -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-robot card-icon"></i>
+                    <h2 class="card-title">Scraper Control</h2>
+                </div>
+                <div id="scraper-status" class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="scraper-running">-</div>
+                        <div class="stat-label">Status</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="last-scrape">-</div>
+                        <div class="stat-label">Last Run</div>
+                    </div>
+                </div>
+                <div class="button-grid">
+                    <button class="btn btn-success" onclick="scrapeAndStore()">
+                        <i class="fas fa-play"></i> Scrape Now
+                    </button>
+                    <button class="btn btn-primary" onclick="loadStats()">
+                        <i class="fas fa-info-circle"></i> Check Status
+                    </button>
+                </div>
+            </div>
+
+            <!-- Database Management -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-cogs card-icon"></i>
+                    <h2 class="card-title">Database Management</h2>
+                </div>
+                <div class="button-grid">
+                    <button class="btn btn-warning" onclick="cleanupDeals()">
+                        <i class="fas fa-broom"></i> Cleanup Old Deals
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteAllDeals()" style="background: linear-gradient(45deg, #dc2626, #b91c1c);" title="⚠️ This will delete ALL deals in the database!">
+                        <i class="fas fa-trash"></i> Delete ALL Deals
+                    </button>
+                    <button class="btn btn-info" onclick="exportDeals()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                    <a href="/api/deals" class="btn btn-primary" target="_blank">
+                        <i class="fas fa-code"></i> View API Data
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-bolt card-icon"></i>
+                    <h2 class="card-title">Quick Actions</h2>
+                </div>
+                <div class="button-grid">
+                    <a href="/" class="btn btn-primary">
+                        <i class="fas fa-home"></i> View Website
+                    </a>
+                    <button class="btn btn-info" onclick="testConnection()">
+                        <i class="fas fa-plug"></i> Test DB Connection
+                    </button>
+                    <button class="btn btn-success" onclick="loadLogs()">
+                        <i class="fas fa-file-alt"></i> View Logs
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Section -->
+        <div class="config-section">
+            <div class="card-header">
+                <i class="fas fa-cog card-icon"></i>
+                <h2 class="card-title">MongoDB Configuration</h2>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="mongo-uri">MongoDB Connection String:</label>
+                <input type="text" id="mongo-uri" class="form-input" placeholder="mongodb+srv://username:password@cluster.mongodb.net/" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="database-name">Database Name:</label>
+                <input type="text" id="database-name" class="form-input" placeholder="dealscout" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="collection-name">Collection Name:</label>
+                <input type="text" id="collection-name" class="form-input" placeholder="deals" readonly>
+            </div>
+
+            <div class="alert alert-info" style="display: block;">
+                <strong>Note:</strong> To modify these settings, edit the <code>.env</code> file in your project directory and restart the application.
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="config-section">
+            <div class="card-header">
+                <i class="fas fa-terminal card-icon"></i>
+                <h2 class="card-title">Activity Log</h2>
+            </div>
+            <div id="activity-log" class="log-area">
+                <div>🚀 Admin interface loaded</div>
+                <div>📊 Ready to manage your DealScout database</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let activityLog = document.getElementById('activity-log');
+        
+        // Utility functions
+        function logActivity(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            activityLog.appendChild(logEntry);
+            activityLog.scrollTop = activityLog.scrollHeight;
+        }
+
+        function showAlert(type, message) {
+            // Hide all alerts first
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.display = 'none';
+            });
+            
+            // Show the specific alert
+            const alertElement = document.getElementById(`alert-${type}`);
+            const messageElement = document.getElementById(`${type}-message`);
+            
+            if (alertElement && messageElement) {
+                messageElement.textContent = message;
+                alertElement.style.display = 'block';
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    alertElement.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function setButtonLoading(button, loading = true) {
+            if (loading) {
+                button.classList.add('loading');
+                button.disabled = true;
+                const icon = button.querySelector('.fas');
+                if (icon) {
+                    icon.className = 'fas fa-spinner fa-spin';
+                }
+            } else {
+                button.classList.remove('loading');
+                button.disabled = false;
+            }
+        }
+
+        // API functions
+        async function loadStats() {
+            logActivity('🔄 Loading database statistics...');
+            
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert('error', `Database error: ${data.error}`);
+                    logActivity(`❌ Error loading stats: ${data.error}`);
+                    return;
+                }
+                
+                // Update database stats
+                const dbStats = data.database_stats;
+                document.getElementById('total-deals').textContent = dbStats.total_deals || '0';
+                document.getElementById('amazon-deals').textContent = dbStats.amazon_deals || '0';
+                document.getElementById('flipkart-deals').textContent = dbStats.flipkart_deals || '0';
+                document.getElementById('recent-deals').textContent = dbStats.recent_deals_24h || '0';
+                
+                // Update scraper status
+                const scraperStatus = data.scraper_status;
+                document.getElementById('scraper-running').textContent = scraperStatus.is_running ? '✅' : '❌';
+                document.getElementById('last-scrape').textContent = scraperStatus.last_scrape_time ? 
+                    new Date(scraperStatus.last_scrape_time).toLocaleTimeString() : 'Never';
+                
+                logActivity(`✅ Stats loaded successfully: ${dbStats.total_deals} total deals`);
+                showAlert('success', 'Database statistics loaded successfully!');
+                
+            } catch (error) {
+                showAlert('error', `Failed to load statistics: ${error.message}`);
+                logActivity(`❌ Error loading stats: ${error.message}`);
+            }
+        }
+
+        async function scrapeAndStore() {
+            const button = event.target;
+            setButtonLoading(button, true);
+            logActivity('🚀 Starting manual scrape and store...');
+            
+            try {
+                const response = await fetch('/api/scrape-and-store');
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert('error', `Scraping error: ${data.error}`);
+                    logActivity(`❌ Scraping failed: ${data.error}`);
+                } else if (data.success) {
+                    showAlert('success', `Successfully scraped ${data.scraped_deals} deals, inserted ${data.inserted_deals} new ones!`);
+                    logActivity(`✅ Scraping completed: ${data.scraped_deals} scraped, ${data.inserted_deals} inserted`);
+                    
+                    // Reload stats after successful scrape
+                    setTimeout(loadStats, 1000);
+                } else {
+                    showAlert('info', data.message || 'Scraping completed with no new deals');
+                    logActivity(`ℹ️ ${data.message || 'No new deals found'}`);
+                }
+                
+            } catch (error) {
+                showAlert('error', `Scraping failed: ${error.message}`);
+                logActivity(`❌ Scraping error: ${error.message}`);
+            } finally {
+                setButtonLoading(button, false);
+                // Restore original icon
+                const icon = button.querySelector('.fas');
+                if (icon) {
+                    icon.className = 'fas fa-play';
+                }
+            }
+        }
+
+        async function cleanupDeals() {
+            const button = event.target;
+            const days = prompt('Delete deals older than how many days?', '7');
+            
+            if (!days || isNaN(days)) {
+                return;
+            }
+            
+            setButtonLoading(button, true);
+            logActivity(`🧹 Cleaning up deals older than ${days} days...`);
+            
+            try {
+                const response = await fetch(`/api/cleanup?days=${days}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert('error', `Cleanup error: ${data.error}`);
+                    logActivity(`❌ Cleanup failed: ${data.error}`);
+                } else {
+                    showAlert('success', `Successfully deleted ${data.deleted_count} old deals`);
+                    logActivity(`✅ Cleanup completed: ${data.deleted_count} deals deleted`);
+                    
+                    // Reload stats after cleanup
+                    setTimeout(loadStats, 1000);
+                }
+                
+            } catch (error) {
+                showAlert('error', `Cleanup failed: ${error.message}`);
+                logActivity(`❌ Cleanup error: ${error.message}`);
+            } finally {
+                setButtonLoading(button, false);
+                // Restore original icon
+                const icon = button.querySelector('.fas');
+                if (icon) {
+                    icon.className = 'fas fa-broom';
+                }
+            }
+        }
+
+        async function testConnection() {
+            const button = event.target;
+            setButtonLoading(button, true);
+            logActivity('🔌 Testing database connection...');
+            
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert('error', `Connection failed: ${data.error}`);
+                    logActivity(`❌ Database connection failed: ${data.error}`);
+                } else {
+                    showAlert('success', 'Database connection successful!');
+                    logActivity('✅ Database connection test successful');
+                }
+                
+            } catch (error) {
+                showAlert('error', `Connection test failed: ${error.message}`);
+                logActivity(`❌ Connection test error: ${error.message}`);
+            } finally {
+                setButtonLoading(button, false);
+                // Restore original icon
+                const icon = button.querySelector('.fas');
+                if (icon) {
+                    icon.className = 'fas fa-plug';
+                }
+            }
+        }
+
+        function exportDeals() {
+            logActivity('📥 Exporting deals data...');
+            showAlert('info', 'Opening deals API data in new tab...');
+            window.open('/api/deals', '_blank');
+        }
+
+        function loadLogs() {
+            logActivity('📋 Activity log is already visible below');
+            showAlert('info', 'Activity log is displayed at the bottom of the page');
+        }
+
+        async function deleteAllDeals() {
+            const button = event.target;
+            
+            // Double confirmation for this destructive action
+            if (!confirm('⚠️ WARNING: This will delete ALL deals from the database!\n\nThis action cannot be undone. Are you absolutely sure?')) {
+                return;
+            }
+            
+            if (!confirm('🚨 FINAL CONFIRMATION: Delete ALL deals from MongoDB?\n\nType YES if you are sure:')) {
+                return;
+            }
+            
+            setButtonLoading(button, true);
+            logActivity('🗑️ DELETING ALL DEALS from database...');
+            
+            try {
+                const response = await fetch('/api/delete-all-deals?confirm=yes');
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert('error', `Delete all failed: ${data.error}`);
+                    logActivity(`❌ Delete all failed: ${data.error}`);
+                } else {
+                    showAlert('success', `Successfully deleted ${data.deleted_count} deals from database!`);
+                    logActivity(`✅ Delete all completed: ${data.deleted_count} deals deleted`);
+                    
+                    // Reload stats after deletion
+                    setTimeout(loadStats, 1000);
+                }
+                
+            } catch (error) {
+                showAlert('error', `Delete all failed: ${error.message}`);
+                logActivity(`❌ Delete all error: ${error.message}`);
+            } finally {
+                setButtonLoading(button, false);
+                // Restore original icon
+                const icon = button.querySelector('.fas');
+                if (icon) {
+                    icon.className = 'fas fa-trash';
+                }
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            logActivity('🎯 Admin interface initialized');
+            
+            // Load initial configuration (mock data for now)
+            document.getElementById('mongo-uri').placeholder = 'Configured in .env file';
+            document.getElementById('database-name').value = 'dealscout';
+            document.getElementById('collection-name').value = 'deals';
+            
+            // Load initial stats
+            loadStats();
+            
+            // Set up auto-refresh every 30 seconds
+            setInterval(loadStats, 30000);
+            
+            logActivity('⚡ Auto-refresh enabled (30 seconds interval)');
+        });
+    </script>
+</body>
+</html>

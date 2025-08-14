@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DealHunter - Live Amazon & Flipkart Deals</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --amazon: #ff9900;
+            --flipkart: #047bd6;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-800);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .refresh-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .refresh-btn.loading {
+            background: var(--gray-400);
+            cursor: not-allowed;
+        }
+
+        .refresh-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #f0f9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-btn {
+            padding: 1rem 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .search-suggestions {
+            margin-top: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .suggestion-tag {
+            padding: 0.5rem 1rem;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-tag:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card.amazon .stat-icon {
+            color: var(--amazon);
+        }
+
+        .stat-card.flipkart .stat-icon {
+            color: var(--flipkart);
+        }
+
+        .stat-card.total .stat-icon {
+            color: var(--success);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        /* Filters */
+        .filters-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .filters-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--gray-700);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Deals Section */
+        .deals-section {
+            margin: 3rem 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .platform-icon {
+            font-size: 2rem;
+        }
+
+        .amazon-section .platform-icon {
+            color: var(--amazon);
+        }
+
+        .flipkart-section .platform-icon {
+            color: var(--flipkart);
+        }
+
+        .deal-count {
+            background: var(--gray-100);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .deal-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Deal Image Container */
+        .deal-image-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 20px 20px 0 0;
+            background: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .deal-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .deal-card:hover .deal-image {
+            transform: scale(1.05);
+        }
+
+        .deal-image-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--gray-400);
+            font-size: 1rem;
+        }
+
+        .deal-image-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .deal-image-container .platform-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Deal Content */
+        .deal-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .deal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .deal-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .deal-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .deal-card.amazon::before {
+            background: var(--amazon);
+        }
+
+        .deal-card.flipkart::before {
+            background: var(--flipkart);
+        }
+
+        .deal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .platform-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .platform-badge.amazon {
+            background: rgba(255, 153, 0, 0.1);
+            color: var(--amazon);
+        }
+
+        .platform-badge.flipkart {
+            background: rgba(4, 123, 214, 0.1);
+            color: var(--flipkart);
+        }
+
+        .deal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .deal-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .deal-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--success);
+        }
+
+        .deal-discount {
+            background: linear-gradient(45deg, var(--success), #059669);
+            color: white;
+            padding: 0.375rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .deal-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .deal-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .deal-link:hover::before {
+            left: 100%;
+        }
+
+        .deal-link:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .deal-link.amazon {
+            background: linear-gradient(45deg, var(--amazon), #e68800);
+        }
+
+        .deal-link.flipkart {
+            background: linear-gradient(45deg, var(--flipkart), #0369a1);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--gray-400);
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-description {
+            color: var(--gray-600);
+            margin-bottom: 2rem;
+        }
+
+        /* Loading State */
+        .loading-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--gray-200);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 1rem;
+        }
+
+        .loading-text {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2rem 0;
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .footer-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-dark);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem 0;
+            }
+
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 2rem 0;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .deals-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .filters-section {
+                padding: 1rem;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .search-section {
+                padding: 1rem;
+                margin: 1rem;
+            }
+
+            .deal-card {
+                padding: 1rem;
+            }
+
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .deal-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .deal-card:nth-child(1) { animation-delay: 0.1s; }
+        .deal-card:nth-child(2) { animation-delay: 0.2s; }
+        .deal-card:nth-child(3) { animation-delay: 0.3s; }
+        .deal-card:nth-child(4) { animation-delay: 0.4s; }
+        .deal-card:nth-child(5) { animation-delay: 0.5s; }
+        .deal-card:nth-child(6) { animation-delay: 0.6s; }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-xl);
+            border-left: 4px solid var(--success);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <i class="fas fa-fire"></i>
+                    DealHunter
+                </a>
+                <div class="nav-actions">
+                    <button class="refresh-btn" onclick="refreshDeals()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh Deals
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>🎯 Find Amazing Deals</h1>
+            <p>Discover the best offers from Amazon & Flipkart in real-time</p>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <form class="search-form" onsubmit="searchDeals(event)">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    placeholder="Search for products, brands, or categories..."
+                    id="searchInput"
+                    required
+                >
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+            </form>
+            
+            <div class="search-suggestions">
+                <span class="suggestion-tag" onclick="searchFor('smartphone')">📱 Smartphones</span>
+                <span class="suggestion-tag" onclick="searchFor('laptop')">💻 Laptops</span>
+                <span class="suggestion-tag" onclick="searchFor('headphones')">🎧 Headphones</span>
+                <span class="suggestion-tag" onclick="searchFor('smart watch')">⌚ Smart Watch</span>
+                <span class="suggestion-tag" onclick="searchFor('tablet')">🖥️ Tablets</span>
+                <span class="suggestion-tag" onclick="searchFor('camera')">📷 Cameras</span>
+                <span class="suggestion-tag" onclick="searchFor('gaming')">🎮 Gaming</span>
+                <span class="suggestion-tag" onclick="searchFor('home appliances')">🏠 Home & Kitchen</span>
+                <span class="suggestion-tag" onclick="searchFor('fashion')">👗 Fashion</span>
+                <span class="suggestion-tag" onclick="searchFor('books')">📚 Books</span>
+                <span class="suggestion-tag" onclick="searchFor('fitness')">💪 Fitness</span>
+                <span class="suggestion-tag" onclick="searchFor('electronics')">🔌 Electronics</span>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="stat-card amazon">
+                <div class="stat-icon">
+                    <i class="fab fa-amazon"></i>
+                </div>
+                <div class="stat-number" id="amazonCount">{{ amazon_deals|length }}</div>
+                <div class="stat-label">Amazon Deals</div>
+            </div>
+            <div class="stat-card flipkart">
+                <div class="stat-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-number" id="flipkartCount">{{ flipkart_deals|length }}</div>
+                <div class="stat-label">Flipkart Deals</div>
+            </div>
+            <div class="stat-card total">
+                <div class="stat-icon">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <div class="stat-number" id="totalCount">{{ all_deals|length }}</div>
+                <div class="stat-label">Total Deals</div>
+            </div>
+        </section>
+
+        <!-- Filters Section -->
+        <section class="filters-section">
+            <h3 class="filters-title">Filter Deals</h3>
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterDeals('all')">All Deals</button>
+                <button class="filter-btn" onclick="filterDeals('amazon')">Amazon Only</button>
+                <button class="filter-btn" onclick="filterDeals('flipkart')">Flipkart Only</button>
+                <button class="filter-btn" onclick="filterDeals('price-low')">Price: Low to High</button>
+                <button class="filter-btn" onclick="filterDeals('price-high')">Price: High to Low</button>
+            </div>
+        </section>
+
+        <!-- All Deals Section -->
+        <section class="deals-section all-deals-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="platform-icon">
+                        <i class="fas fa-tags"></i>
+                    </span>
+                    All Deals
+                </h2>
+                <div class="deal-count">{{ all_deals|length }} deals found</div>
+            </div>
+            
+            <div class="deals-grid" id="allDealsGrid">
+                {% if all_deals %}
+                    {% for deal in all_deals %}
+                    <div class="deal-card {{ deal.platform|lower }}" data-platform="{{ deal.platform|lower }}" data-price="{{ deal.price | regex_replace('[^0-9]', '') | int }}">
+                        <!-- Product Image -->
+                        <div class="deal-image-container">
+                            {% if deal.image_url %}
+                                <img src="{{ deal.image_url }}" alt="{{ deal.title }}" class="deal-image" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=No+Image';">
+                            {% else %}
+                                <div class="deal-image-placeholder">
+                                    <i class="fas fa-image"></i>
+                                    <span>No Image</span>
+                                </div>
+                            {% endif %}
+                            <span class="platform-badge {{ deal.platform|lower }}">
+                                {% if deal.platform == 'Amazon' %}
+                                    <i class="fab fa-amazon"></i> Amazon
+                                {% else %}
+                                    <i class="fas fa-shopping-cart"></i> Flipkart
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <!-- Product Details -->
+                        <div class="deal-content">
+                            <h3 class="deal-title">{{ deal.title }}</h3>
+                            <div class="deal-info">
+                                <span class="deal-price">{{ deal.price }}</span>
+                                <span class="deal-discount">{{ deal.discount }}</span>
+                            </div>
+                            <a href="{{ deal.url }}" target="_blank" class="deal-link {{ deal.platform|lower }}" rel="noopener noreferrer">
+                                <i class="fas fa-external-link-alt"></i>
+                                View on {{ deal.platform }}
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3 class="empty-title">No deals found</h3>
+                        <p class="empty-description">Try refreshing the page or search for specific products</p>
+                        <button class="refresh-btn" onclick="refreshDeals()">
+                            <i class="fas fa-sync-alt"></i>
+                            Try Again
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Global Empty State (if no deals at all) -->
+        {% if not amazon_deals and not flipkart_deals %}
+        <section class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2 class="empty-title">No deals found</h2>
+            <p class="empty-description">
+                This might be due to website blocking or connectivity issues.<br>
+                Try running the scraper again or check your internet connection.
+            </p>
+            <button class="refresh-btn" onclick="refreshDeals()">
+                <i class="fas fa-sync-alt"></i>
+                Refresh Now
+            </button>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 DealHunter. Made with ❤️ for deal hunters everywhere.</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                    <a href="#" class="footer-link">Terms of Service</a>
+                    <a href="#" class="footer-link">Contact</a>
+                    <a href="/api/deals" class="footer-link">API</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Global variables
+        let allDeals = [];
+        let currentFilter = 'all';
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDeals();
+            setupAutoRefresh();
+            addDealClickTracking();
+            
+            // Show loading completed notification if we have deals
+            const totalDeals = {{ all_deals|length|default(0) }};
+            if (totalDeals > 0) {
+                showNotification(`✅ Loaded ${totalDeals} fresh deals from Amazon & Flipkart!`, 'success');
+            }
+        });
+
+        // Load deals from the current page data
+        function loadDeals() {
+            const allCards = document.querySelectorAll('#allDealsGrid .deal-card');
+            
+            allDeals = [];
+            
+            allCards.forEach(card => {
+                const platform = card.dataset.platform;
+                const deal = extractDealFromCard(card, platform);
+                if (deal) allDeals.push(deal);
+            });
+            
+            console.log(`Loaded ${allDeals.length} deals`);
+        }
+
+        // Extract deal data from DOM card
+        function extractDealFromCard(card, platform) {
+            try {
+                return {
+                    title: card.querySelector('.deal-title')?.textContent.trim(),
+                    price: card.querySelector('.deal-price')?.textContent.trim(),
+                    discount: card.querySelector('.deal-discount')?.textContent.trim(),
+                    url: card.querySelector('.deal-link')?.href,
+                    platform: platform,
+                    priceValue: parseInt(card.dataset.price) || 0
+                };
+            } catch (error) {
+                console.error('Error extracting deal from card:', error);
+                return null;
+            }
+        }
+
+        // Refresh deals
+        async function refreshDeals() {
+            const refreshBtn = document.querySelector('.refresh-btn');
+            const originalText = refreshBtn.innerHTML;
+            
+            // Show loading state
+            refreshBtn.classList.add('loading');
+            refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Loading...';
+            
+            try {
+                showNotification('Fetching latest deals...', 'info');
+                
+                // Fetch new deals
+                const response = await fetch('/api/deals');
+                const data = await response.json();
+                
+                if (data.total_deals > 0) {
+                    showNotification(`Found ${data.total_deals} fresh deals! Refreshing...`, 'success');
+                    
+                    // Reload the page to show new deals
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showNotification('No new deals found. Try again later.', 'warning');
+                }
+                
+            } catch (error) {
+                console.error('Error refreshing deals:', error);
+                showNotification('Failed to refresh deals. Please try again.', 'error');
+            } finally {
+                // Reset button after delay
+                setTimeout(() => {
+                    refreshBtn.classList.remove('loading');
+                    refreshBtn.innerHTML = originalText;
+                }, 2000);
+            }
+        }
+
+        // Search for deals
+        async function searchDeals(event) {
+            event.preventDefault();
+            
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.trim();
+            
+            if (!query) {
+                showNotification('Please enter a search term', 'warning');
+                return;
+            }
+            
+            const searchBtn = document.querySelector('.search-btn');
+            const originalText = searchBtn.innerHTML;
+            
+            // Show loading state
+            searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+            searchBtn.disabled = true;
+            
+            try {
+                showNotification(`Searching for "${query}"...`, 'info');
+                
+                const response = await fetch(`/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    showNotification(`Found ${data.total_results} deals for "${query}"`, 'success');
+                    displaySearchResults(data.results, query);
+                } else {
+                    showNotification(`No deals found for "${query}". Try different keywords.`, 'warning');
+                }
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                showNotification('Search failed. Please try again.', 'error');
+            } finally {
+                searchBtn.innerHTML = originalText;
+                searchBtn.disabled = false;
+            }
+        }
+
+        // Quick search function for suggestion tags
+        function searchFor(query) {
+            document.getElementById('searchInput').value = query;
+            searchDeals({ preventDefault: () => {} });
+        }
+
+        // Display search results
+        function displaySearchResults(results, query) {
+            // Clear existing deals
+            const allDealsGrid = document.getElementById('allDealsGrid');
+            allDealsGrid.innerHTML = '';
+            
+            // Separate results by platform for stats
+            const amazonResults = results.filter(deal => deal.platform === 'Amazon');
+            const flipkartResults = results.filter(deal => deal.platform === 'Flipkart');
+            
+            // Update counters
+            document.getElementById('amazonCount').textContent = amazonResults.length;
+            document.getElementById('flipkartCount').textContent = flipkartResults.length;
+            document.getElementById('totalCount').textContent = results.length;
+            
+            // Update section header
+            document.querySelector('.all-deals-section .deal-count').textContent = `${results.length} deals found`;
+            
+            // Display all results together
+            if (results.length > 0) {
+                results.forEach((deal, index) => {
+                    allDealsGrid.appendChild(createDealCard(deal, deal.platform.toLowerCase(), index));
+                });
+            } else {
+                allDealsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-search"></i></div>
+                        <h3 class="empty-title">No deals found for "${query}"</h3>
+                        <p class="empty-description">Try searching with different keywords</p>
+                    </div>
+                `;
+            }
+            
+            // Update global deals array
+            allDeals = results;
+            
+            // Scroll to results
+            document.querySelector('.deals-section').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Create deal card HTML
+        function createDealCard(deal, platform, index) {
+            const card = document.createElement('div');
+            card.className = `deal-card ${platform}`;
+            card.dataset.platform = platform;
+            card.dataset.price = deal.price ? deal.price.replace(/[^0-9]/g, '') : '0';
+            card.style.animationDelay = `${index * 0.1}s`;
+            
+            const platformName = deal.platform || (platform === 'amazon' ? 'Amazon' : 'Flipkart');
+            const platformIcon = platform === 'amazon' ? '\u003ci class="fab fa-amazon"\u003e\u003c/i\u003e' : '\u003ci class="fas fa-shopping-cart"\u003e\u003c/i\u003e';
+            
+            // Create image section
+            const imageSection = deal.image_url ? 
+                `\u003cimg src="${deal.image_url}" alt="${deal.title}" class="deal-image" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=No+Image';"\u003e` :
+                `\u003cdiv class="deal-image-placeholder"\u003e
+                    \u003ci class="fas fa-image"\u003e\u003c/i\u003e
+                    \u003cspan\u003eNo Image\u003c/span\u003e
+                \u003c/div\u003e`;
+            
+            card.innerHTML = `
+                \u003c!-- Product Image --\u003e
+                \u003cdiv class="deal-image-container"\u003e
+                    ${imageSection}
+                    \u003cspan class="platform-badge ${platform}"\u003e
+                        ${platformIcon} ${platformName}
+                    \u003c/span\u003e
+                \u003c/div\u003e
+                
+                \u003c!-- Product Details --\u003e
+                \u003cdiv class="deal-content"\u003e
+                    \u003ch3 class="deal-title"\u003e${deal.title}\u003c/h3\u003e
+                    \u003cdiv class="deal-info"\u003e
+                        \u003cspan class="deal-price"\u003e${deal.price || 'Check price'}\u003c/span\u003e
+                        \u003cspan class="deal-discount"\u003e${deal.discount || 'Deal'}\u003c/span\u003e
+                    \u003c/div\u003e
+                    \u003ca href="${deal.url}" target="_blank" class="deal-link ${platform}" rel="noopener noreferrer"\u003e
+                        \u003ci class="fas fa-external-link-alt"\u003e\u003c/i\u003e
+                        View on ${platformName}
+                    \u003c/a\u003e
+                \u003c/div\u003e
+            `;
+            
+            return card;
+        }
+
+        // Filter deals
+        function filterDeals(filterType) {
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentFilter = filterType;
+            
+            const allCards = document.querySelectorAll('#allDealsGrid .deal-card');
+            
+            // Show all cards first
+            allCards.forEach(card => {
+                card.style.display = 'block';
+            });
+            
+            // Apply filters
+            switch (filterType) {
+                case 'amazon':
+                    allCards.forEach(card => {
+                        if (card.dataset.platform !== 'amazon') {
+                            card.style.display = 'none';
+                        }
+                    });
+                    break;
+                    
+                case 'flipkart':
+                    allCards.forEach(card => {
+                        if (card.dataset.platform !== 'flipkart') {
+                            card.style.display = 'none';
+                        }
+                    });
+                    break;
+                    
+                case 'price-low':
+                    sortDealsByPrice(allCards, 'asc');
+                    break;
+                    
+                case 'price-high':
+                    sortDealsByPrice(allCards, 'desc');
+                    break;
+                    
+                case 'all':
+                default:
+                    // All cards already shown
+                    break;
+            }
+            
+            showNotification(`Filter applied: ${getFilterDisplayName(filterType)}`, 'success');
+        }
+
+        // Get display name for filter
+        function getFilterDisplayName(filterType) {
+            const names = {
+                'all': 'All Deals',
+                'amazon': 'Amazon Only',
+                'flipkart': 'Flipkart Only',
+                'price-low': 'Price: Low to High',
+                'price-high': 'Price: High to Low'
+            };
+            return names[filterType] || filterType;
+        }
+
+        // Sort deals by price
+        function sortDealsByPrice(cards, order) {
+            const allDealsGrid = document.getElementById('allDealsGrid');
+            
+            // Sort all cards by price
+            const sortedCards = Array.from(cards).sort((a, b) => {
+                const priceA = parseInt(a.dataset.price) || 0;
+                const priceB = parseInt(b.dataset.price) || 0;
+                return order === 'asc' ? priceA - priceB : priceB - priceA;
+            });
+            
+            // Re-append sorted cards
+            allDealsGrid.innerHTML = '';
+            sortedCards.forEach(card => allDealsGrid.appendChild(card));
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            // Set message and type
+            notificationText.textContent = message;
+            notification.className = `notification ${type}`;
+            
+            // Show notification
+            notification.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Setup auto-refresh
+        function setupAutoRefresh() {
+            // Auto-refresh every 10 minutes
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    console.log('Auto-refreshing deals...');
+                    refreshDeals();
+                }
+            }, 10 * 60 * 1000);
+        }
+
+        // Add deal click tracking
+        function addDealClickTracking() {
+            document.addEventListener('click', function(event) {
+                if (event.target.closest('.deal-link')) {
+                    const link = event.target.closest('.deal-link');
+                    const card = link.closest('.deal-card');
+                    const platform = card.dataset.platform;
+                    const title = card.querySelector('.deal-title').textContent;
+                    
+                    // Track click (you can send this to analytics)
+                    console.log(`Deal clicked: ${title} on ${platform}`);
+                    
+                    // Add visual feedback
+                    link.style.opacity = '0.7';
+                    link.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening...';
+                }
+            });
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Ctrl/Cmd + R to refresh
+            if ((event.ctrlKey || event.metaKey) && event.key === 'r') {
+                event.preventDefault();
+                refreshDeals();
+            }
+            
+            // '/' to focus search
+            if (event.key === '/' && !event.target.matches('input, textarea')) {
+                event.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+            
+            // Escape to clear search
+            if (event.key === 'Escape' && event.target.id === 'searchInput') {
+                event.target.blur();
+                if (event.target.value) {
+                    event.target.value = '';
+                    window.location.reload();
+                }
+            }
+        });
+
+        // Service worker for offline functionality (optional)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                console.log('ServiceWorker registered: ', registration);
+            }).catch(function(registrationError) {
+                console.log('ServiceWorker registration failed: ', registrationError);
+            });
+        }
+
+        // Performance optimization: Lazy load images
+        if ('IntersectionObserver' in window) {
+            const imageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.src;
+                        img.classList.remove('lazy');
+                        imageObserver.unobserve(img);
+                    }
+                });
+            });
+
+            document.querySelectorAll('img[data-src]').forEach(img => {
+                imageObserver.observe(img);
+            });
+        }
+
+        // Dark mode toggle (optional feature)
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Load saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add to favorites functionality (localStorage)
+        function toggleFavorite(dealId) {
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            
+            if (favorites.includes(dealId)) {
+                favorites = favorites.filter(id => id !== dealId);
+                showNotification('Removed from favorites', 'info');
+            } else {
+                favorites.push(dealId);
+                showNotification('Added to favorites', 'success');
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoriteButtons();
+        }
+
+        function updateFavoriteButtons() {
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            document.querySelectorAll('.favorite-btn').forEach(btn => {
+                const dealId = btn.dataset.dealId;
+                if (favorites.includes(dealId)) {
+                    btn.classList.add('active');
+                    btn.innerHTML = '<i class="fas fa-heart"></i>';
+                } else {
+                    btn.classList.remove('active');
+                    btn.innerHTML = '<i class="far fa-heart"></i>';
+                }
+            });
+        }
+
+        // Initialize favorites on load
+        document.addEventListener('DOMContentLoaded', updateFavoriteButtons);
+
+        // Price alert functionality
+        function setPriceAlert(dealTitle, currentPrice, targetPrice) {
+            const alerts = JSON.parse(localStorage.getItem('priceAlerts') || '[]');
+            
+            alerts.push({
+                id: Date.now(),
+                title: dealTitle,
+                currentPrice: currentPrice,
+                targetPrice: targetPrice,
+                created: new Date().toISOString()
+            });
+            
+            localStorage.setItem('priceAlerts', JSON.stringify(alerts));
+            showNotification('Price alert set! We\'ll notify you when price drops.', 'success');
+        }
+
+        // Share functionality
+        async function shareDeal(title, url) {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `Check out this deal: ${title}`,
+                        url: url
+                    });
+                } catch (err) {
+                    console.log('Error sharing:', err);
+                }
+            } else {
+                // Fallback to clipboard
+                try {
+                    await navigator.clipboard.writeText(url);
+                    showNotification('Deal link copied to clipboard!', 'success');
+                } catch (err) {
+                    console.log('Error copying to clipboard:', err);
+                }
+            }
+        }
+
+        console.log('🎯 DealHunter frontend loaded successfully!');
+    </script>
+</body>
+</html>

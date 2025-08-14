@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading Amazing Deals - DealHunter</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --amazon: #ff9900;
+            --flipkart: #047bd6;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .loading-container {
+            text-align: center;
+            max-width: 600px;
+            padding: 3rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 2.5rem;
+            color: #ff9900;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.8; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.05); }
+        }
+
+        .loading-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #f0f9ff, #ffe4e6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 3rem;
+        }
+
+        .countdown-container {
+            margin-bottom: 3rem;
+        }
+
+        .countdown {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #10b981;
+            margin-bottom: 0.5rem;
+            animation: countdownPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes countdownPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .countdown-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .progress-container {
+            margin-bottom: 3rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669, #047857);
+            border-radius: 6px;
+            transition: width 0.3s ease;
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+
+        .progress-text {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .status-container {
+            margin-bottom: 2rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+
+        .status-item.active {
+            opacity: 1;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .status-icon {
+            margin-right: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .status-item.amazon .status-icon {
+            color: var(--amazon);
+        }
+
+        .status-item.flipkart .status-icon {
+            color: var(--flipkart);
+        }
+
+        .status-item.complete .status-icon {
+            color: var(--success);
+        }
+
+        .floating-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .floating-icon:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .floating-icon:nth-child(2) { top: 20%; right: 10%; animation-delay: 1s; }
+        .floating-icon:nth-child(3) { bottom: 10%; left: 20%; animation-delay: 2s; }
+        .floating-icon:nth-child(4) { bottom: 20%; right: 20%; animation-delay: 3s; }
+        .floating-icon:nth-child(5) { top: 50%; left: 5%; animation-delay: 4s; }
+        .floating-icon:nth-child(6) { top: 60%; right: 5%; animation-delay: 5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(-10px) rotate(-3deg); }
+            75% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        .tips {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .tip-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #fbbf24;
+        }
+
+        .tip-text {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-icons">
+        <i class="fas fa-shopping-cart floating-icon"></i>
+        <i class="fas fa-tags floating-icon"></i>
+        <i class="fas fa-gift floating-icon"></i>
+        <i class="fab fa-amazon floating-icon"></i>
+        <i class="fas fa-percent floating-icon"></i>
+        <i class="fas fa-fire floating-icon"></i>
+    </div>
+
+    <div class="loading-container">
+        <div class="logo">
+            <i class="fas fa-fire"></i>
+            DealHunter
+        </div>
+        
+        <h1 class="loading-title">Finding Amazing Deals</h1>
+        <p class="loading-subtitle">We're scanning Amazon & Flipkart for the best offers just for you!</p>
+        
+        <div class="countdown-container">
+            <div class="countdown" id="countdown">60</div>
+            <div class="countdown-label">seconds remaining</div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Initializing deal search...</div>
+        </div>
+
+        <div class="status-container">
+            <div class="status-item amazon" id="amazonStatus">
+                <i class="fab fa-amazon status-icon"></i>
+                <span>Searching Amazon deals...</span>
+            </div>
+            <div class="status-item flipkart" id="flipkartStatus">
+                <i class="fas fa-shopping-cart status-icon"></i>
+                <span>Searching Flipkart deals...</span>
+            </div>
+            <div class="status-item complete" id="completeStatus">
+                <i class="fas fa-check-circle status-icon"></i>
+                <span>Preparing your deals...</span>
+            </div>
+        </div>
+
+        <div class="tips">
+            <div class="tip-title">💡 Pro Tip</div>
+            <div class="tip-text" id="tipText">We're scanning 15+ categories to find you the best deals!</div>
+        </div>
+    </div>
+
+    <script>
+        let countdown = 60;
+        let progress = 0;
+        let currentStage = 0;
+        
+        const tips = [
+            "We're scanning 15+ categories to find you the best deals!",
+            "Our smart filters remove duplicate products automatically.",
+            "Deals are cached for 5 minutes for faster loading next time.",
+            "We check both Amazon and Flipkart for price comparisons.",
+            "Fresh deals are scraped in real-time for accuracy.",
+            "Use filters to find exactly what you're looking for!"
+        ];
+
+        const stages = [
+            { text: "Initializing deal search...", duration: 10 },
+            { text: "Scanning Amazon products...", duration: 25 },
+            { text: "Searching Flipkart offers...", duration: 20 },
+            { text: "Filtering best deals...", duration: 3 },
+            { text: "Almost ready...", duration: 2 }
+        ];
+
+        function updateCountdown() {
+            const countdownEl = document.getElementById('countdown');
+            countdownEl.textContent = countdown;
+            
+            if (countdown <= 0) {
+                window.location.href = '/?from_loading=true';
+                return;
+            }
+            
+            countdown--;
+        }
+
+        function updateProgress() {
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            progress += (100 / 60); // Complete in 60 seconds
+            progressFill.style.width = Math.min(progress, 100) + '%';
+            
+            // Update stage text
+            const elapsed = 60 - countdown;
+            let stageIndex = 0;
+            let elapsedInStage = elapsed;
+            
+            for (let i = 0; i < stages.length; i++) {
+                if (elapsedInStage <= stages[i].duration) {
+                    stageIndex = i;
+                    break;
+                }
+                elapsedInStage -= stages[i].duration;
+            }
+            
+            if (stageIndex < stages.length) {
+                progressText.textContent = stages[stageIndex].text;
+            }
+            
+            // Update status items
+            updateStatusItems(elapsed);
+        }
+
+        function updateStatusItems(elapsed) {
+            const amazonStatus = document.getElementById('amazonStatus');
+            const flipkartStatus = document.getElementById('flipkartStatus');
+            const completeStatus = document.getElementById('completeStatus');
+            
+            // Clear active states
+            amazonStatus.classList.remove('active');
+            flipkartStatus.classList.remove('active');
+            completeStatus.classList.remove('active');
+            
+            if (elapsed >= 10 && elapsed < 35) {
+                amazonStatus.classList.add('active');
+            } else if (elapsed >= 35 && elapsed < 55) {
+                flipkartStatus.classList.add('active');
+            } else if (elapsed >= 55) {
+                completeStatus.classList.add('active');
+            }
+        }
+
+        function updateTip() {
+            const tipText = document.getElementById('tipText');
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            tipText.textContent = randomTip;
+        }
+
+        // Start the countdown and progress
+        setInterval(updateCountdown, 1000);
+        setInterval(updateProgress, 1000);
+        setInterval(updateTip, 8000); // Change tip every 8 seconds
+
+        // Try to redirect early if deals are ready
+        async function checkDealsReady() {
+            try {
+                const response = await fetch('/api/deals');
+                const data = await response.json();
+                
+                if (data.total_deals > 10 && countdown < 50) {
+                    // Deals are ready, redirect early
+                    document.getElementById('progressText').textContent = 'Deals ready! Redirecting...';
+                    document.getElementById('completeStatus').classList.add('active');
+                    setTimeout(() => {
+                        window.location.href = '/?from_loading=true';
+                    }, 2000);
+                }
+            } catch (error) {
+                // Continue with normal countdown if API check fails
+            }
+        }
+
+        // Check if deals are ready every 10 seconds after initial delay
+        setTimeout(() => {
+            setInterval(checkDealsReady, 10000);
+        }, 15000);
+
+        // Fallback redirect after 65 seconds
+        setTimeout(() => {
+            window.location.href = '/?from_loading=true';
+        }, 65000);
+    </script>
+</body>
+</html>
